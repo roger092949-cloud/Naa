@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小朋友下樓梯 · 國中自然題庫道具挑戰版（含附圖）</title>
+  <style>
+    :root {
+      --bg-outer: #070b16;
+      --panel-bg: rgba(15, 23, 42, 0.88);
+      --panel-border: rgba(148, 163, 184, 0.22);
+      --accent-cyan: #38bdf8;
+      --accent-gold: #fbbf24;
+      --accent-red: #fb7185;
+      --accent-emerald: #34d399;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 20%, #172554 0%, #090d1a 58%, #04060c 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 18px;
+      padding: 14px;
+      max-width: 1120px;
+      width: 100%;
+      height: 100%;
+      max-height: 860px;
+    }
+
+    .game-frame-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      aspect-ratio: 440 / 700;
+      max-width: 100%;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.28), rgba(168, 85, 247, 0.14), rgba(15, 23, 42, 0.9));
+      padding: 3px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.72),
+        0 0 40px rgba(56, 189, 248, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 19px;
+      overflow: hidden;
+      background: #080f24;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 18px 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 6;
+      background: linear-gradient(180deg, rgba(4, 8, 20, 0.72) 0%, rgba(4, 8, 20, 0) 100%);
+    }
+
+    .hp-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 7px 11px;
+    }
+
+    .hp-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #fda4af;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hp-bars {
+      display: flex;
+      gap: 3px;
+    }
+
+    .hp-seg {
+      width: 13px;
+      height: 14px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .hp-seg.active {
+      background: linear-gradient(180deg, #ff758f 0%, #e11d48 100%);
+      border-color: #fda4af;
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.65);
+    }
+
+    .hp-seg.heal-flash {
+      transform: scale(1.25);
+      background: linear-gradient(180deg, #6ee7b7 0%, #10b981 100%);
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.9);
+    }
+
+    .floor-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 7px 13px;
+      text-align: right;
+    }
+
+    .floor-main {
+      line-height: 1.1;
+    }
+
+    .floor-title {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .floor-num {
+      font-size: 21px;
+      font-weight: 800;
+      color: #fde68a;
+      text-shadow: 0 2px 10px rgba(251, 191, 36, 0.35);
+    }
+
+    .floor-best {
+      font-size: 11px;
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+
+    .sound-btn {
+      pointer-events: auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.75);
+      color: #e2e8f0;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .sound-btn:hover {
+      background: rgba(30, 41, 59, 0.95);
+      transform: translateY(-1px);
+    }
+
+    .item-dock {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      z-index: 8;
+      pointer-events: auto;
+    }
+
+    .item-slot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 14px;
+      background: rgba(10, 17, 34, 0.84);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      text-align: left;
+      color: var(--text-main);
+    }
+
+    .item-slot:hover:not(.empty) {
+      transform: translateY(-2px);
+      border-color: rgba(125, 211, 252, 0.55);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .item-slot:active:not(.empty) {
+      transform: scale(0.96);
+    }
+
+    .item-slot.empty {
+      opacity: 0.46;
+      cursor: default;
+    }
+
+    .item-slot.pulse-use {
+      animation: slotPulse 0.42s ease;
+    }
+
+    @keyframes slotPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 rgba(251, 191, 36, 0); }
+      45% { transform: scale(1.07); box-shadow: 0 0 22px rgba(251, 191, 36, 0.85); }
+      100% { transform: scale(1); box-shadow: 0 0 0 rgba(251, 191, 36, 0); }
+    }
+
+    .slot-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .slot-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .slot-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .slot-sub {
+      font-size: 9.5px;
+      color: var(--text-muted);
+      line-height: 1.25;
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+
+    .slot-badge {
+      position: absolute;
+      top: -6px;
+      right: -5px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .slot-hotkey {
+      position: absolute;
+      top: -6px;
+      left: 8px;
+      padding: 0 5px;
+      height: 16px;
+      line-height: 16px;
+      border-radius: 5px;
+      font-size: 9.5px;
+      font-weight: 700;
+      background: rgba(30, 41, 59, 0.95);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 35%, rgba(15, 23, 42, 0.78), rgba(4, 7, 16, 0.92));
+      backdrop-filter: blur(7px);
+      transition: opacity 0.25s ease;
+    }
+
+    .overlay-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .game-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .game-title {
+      font-size: 28px;
+      font-weight: 900;
+      margin: 0 0 6px;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 45%, #fde68a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .game-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 0 0 18px;
+      line-height: 1.55;
+    }
+
+    .preview-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .preview-card {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .preview-card .p-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .preview-card .p-desc {
+      font-size: 10.5px;
+      color: #94a3b8;
+    }
+
+    .primary-btn {
+      padding: 13px 32px;
+      border-radius: 15px;
+      border: none;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #061024;
+      background: linear-gradient(135deg, #38bdf8 0%, #34d399 100%);
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.42);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(56, 189, 248, 0.56);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .gameover-stats {
+      display: flex;
+      gap: 14px;
+      margin: 10px 0 20px;
+    }
+
+    .stat-pill {
+      background: rgba(30, 41, 59, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px 18px;
+    }
+
+    .stat-pill .s-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .stat-pill .s-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-top: 2px;
+    }
+
+    /* 道具答題視窗（縮小字體與間距，完整塞入附圖） */
+    .quiz-modal {
+      position: absolute;
+      inset: 0;
+      z-index: 18;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      background: rgba(3, 7, 18, 0.88);
+      backdrop-filter: blur(8px);
+      transition: opacity 0.18s ease;
+    }
+
+    .quiz-modal.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .quiz-card {
+      width: 100%;
+      max-height: 96%;
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.98), rgba(9, 15, 32, 0.98));
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 16px;
+      padding: 12px 13px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .quiz-diff {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .quiz-diff.easy {
+      background: rgba(52, 211, 153, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+
+    .quiz-diff.medium {
+      background: rgba(251, 113, 133, 0.18);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.45);
+    }
+
+    .quiz-diff.hard {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .quiz-qno {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .quiz-question {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #fde68a;
+      font-weight: 700;
+      text-align: left;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 11px;
+      letter-spacing: 0.01em;
+    }
+
+    .quiz-figure {
+      width: 100%;
+      margin-bottom: 9px;
+      padding: 7px 6px;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .quiz-figure svg {
+      max-width: 100%;
+      height: auto;
+      max-height: 165px;
+      display: block;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .quiz-opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(30, 41, 59, 0.72);
+      color: #f1f5f9;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .quiz-opt-btn:hover {
+      background: rgba(51, 65, 85, 0.9);
+      border-color: rgba(125, 211, 252, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .quiz-opt-btn.correct {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: #34d399;
+      color: #a7f3d0;
+    }
+
+    .quiz-opt-btn.wrong {
+      background: rgba(244, 63, 94, 0.28);
+      border-color: #fb7185;
+      color: #fecdd3;
+    }
+
+    .quiz-feedback {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 16px;
+      text-align: center;
+    }
+
+    .side-panel {
+      width: 315px;
+      flex-shrink: 0;
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      overflow-y: auto;
+    }
+
+    .side-section h3 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .item-detail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .item-detail-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .item-detail-card .d-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .item-detail-card .d-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .item-detail-card .d-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .legend-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .legend-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .controls-box {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 12px;
+      padding: 10px 12px;
+      line-height: 1.55;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #f1f5f9;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 5px;
+    }
+
+    .touch-controls {
+      display: none;
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    @media (max-width: 860px) {
+      .side-panel { display: none; }
+      .app-shell { padding: 8px 8px 76px; max-height: none; }
+      .game-frame-wrap { height: 100%; width: auto; max-width: 100%; }
+      .touch-controls { display: flex; }
+      .touch-btn {
+        pointer-events: auto;
+        width: 64px;
+        height: 54px;
+        border-radius: 16px;
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #f8fafc;
+        font-size: 22px;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      }
+      .touch-btn:active {
+        transform: scale(0.93);
+        background: rgba(56, 189, 248, 0.35);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="game-frame-wrap">
+      <div class="canvas-container" id="canvasContainer">
+        <!-- 頂部 HUD -->
+        <div class="hud-top">
+          <div class="hp-box">
+            <div class="hp-label">
+              <span>生命值 HP</span>
+              <span id="hpText">12 / 12</span>
+            </div>
+            <div class="hp-bars" id="hpBars"></div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="floor-box">
+              <div class="floor-main">
+                <div class="floor-title">DEPTH</div>
+                <div class="floor-num" id="floorNum">0 層</div>
+                <div class="floor-best" id="bestFloorText">最高 0 層</div>
+              </div>
+            </div>
+            <button class="sound-btn" id="soundBtn" title="音效開關">🔊</button>
+          </div>
+        </div>
+
+        <canvas id="gameCanvas" width="440" height="700"></canvas>
+
+        <!-- 底部道具包快捷列 -->
+        <div class="item-dock" id="itemDock">
+          <button class="item-slot empty" id="slot-medkit" data-type="medkit" title="使用醫藥包（快捷鍵 1）">
+            <span class="slot-hotkey">1</span>
+            <span class="slot-badge" id="count-medkit">0</span>
+            <div class="slot-icon-box" id="icon-medkit"></div>
+            <div class="slot-meta">
+              <div class="slot-name" style="color:#6ee7b7;">醫藥包</div>
+              <div class="slot-sub">容易 · +4血</div>
+            </div>
+          </button>
+
+          <button class="item-slot empty" id="slot-rocket" data-type="rocket" title="使用火箭（快捷鍵 2）">
+            <span class="slot-hotkey">2</span>
+            <span class="slot-badge" id="count-rocket">0</span>
+            <div class="slot-icon-box" id="icon-rocket"></div>
+            <div class="slot-meta">
+              <div class="slot-name" style="color:#fda4af;">極速火箭</div>
+              <div class="slot-sub">中等 · 10層</div>
+            </div>
+          </button>
+
+          <button class="item-slot empty" id="slot-ufo" data-type="ufo" title="使用飛碟（快捷鍵 3）">
+            <span class="slot-hotkey">3</span>
+            <span class="slot-badge" id="count-ufo">0</span>
+            <div class="slot-icon-box" id="icon-ufo"></div>
+            <div class="slot-meta">
+              <div class="slot-name" style="color:#7dd3fc;">星際飛碟</div>
+              <div class="slot-sub">困難 · 20層</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- 吃到道具觸發的題目視窗（含附圖區） -->
+        <div class="quiz-modal hidden" id="quizModal">
+          <div class="quiz-card">
+            <div class="quiz-header">
+              <span class="quiz-diff easy" id="quizDiffBadge">🩺 醫藥包 · 容易</span>
+              <span class="quiz-qno" id="quizQNo">隨機出題</span>
+            </div>
+            <div class="quiz-question" id="quizQuestion"></div>
+            <div class="quiz-figure" id="quizFigure"></div>
+            <div class="quiz-options" id="quizOptions"></div>
+            <div class="quiz-feedback" id="quizFeedback"></div>
+          </div>
+        </div>
+
+        <!-- 開始畫面 -->
+        <div class="overlay-screen" id="startOverlay">
+          <div class="game-badge">🧪 國中自然 6-1～6-4 · 全圖題挑戰版</div>
+          <h1 class="game-title">小朋友下樓梯</h1>
+          <p class="game-subtitle">
+            在深邃晶洞與星光階梯間不斷下潛！<br/>
+            每吃到一個道具，都會跳出<strong>附圖自然題</strong>，答對立即發動！
+          </p>
+
+          <div class="preview-cards">
+            <div class="preview-card">
+              <div id="prev-medkit"></div>
+              <div class="p-title" style="color:#6ee7b7;">醫藥包</div>
+              <div class="p-desc">容易 · +4血</div>
+            </div>
+            <div class="preview-card">
+              <div id="prev-rocket"></div>
+              <div class="p-title" style="color:#fda4af;">極速火箭</div>
+              <div class="p-desc">中等 · 下10層</div>
+            </div>
+            <div class="preview-card">
+              <div id="prev-ufo"></div>
+              <div class="p-title" style="color:#7dd3fc;">星際飛碟</div>
+              <div class="p-desc">困難 · 下20層</div>
+            </div>
+          </div>
+
+          <button class="primary-btn" id="startBtn">開始下樓梯</button>
+        </div>
+
+        <!-- 遊戲結束畫面 -->
+        <div class="overlay-screen hidden" id="gameOverOverlay">
+          <div class="game-badge" style="color:#fda4af;background:rgba(244,63,94,0.15);border-color:rgba(244,63,94,0.38);">
+            MISSION ENDED
+          </div>
+          <h1 class="game-title" style="font-size:28px;">探險結束！</h1>
+          <div class="gameover-stats">
+            <div class="stat-pill">
+              <div class="s-label">本次深度</div>
+              <div class="s-val" id="finalFloor">0 層</div>
+            </div>
+            <div class="stat-pill">
+              <div class="s-label">歷史最高</div>
+              <div class="s-val" id="finalBest">0 層</div>
+            </div>
+          </div>
+          <button class="primary-btn" id="restartBtn">再玩一次</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右側說明面板 -->
+    <aside class="side-panel">
+      <div>
+        <div class="side-section">
+          <h3>🎒 道具難度與效果</h3>
+          <div class="item-detail-list">
+            <div class="item-detail-card">
+              <div class="d-icon" id="side-medkit"></div>
+              <div>
+                <div class="d-title" style="color:#6ee7b7;">1. 醫藥包【容易】</div>
+                <div class="d-desc">附圖基礎辨識（模型、通路、週期表區域）。答對 +4 血。</div>
+              </div>
+            </div>
+            <div class="item-detail-card">
+              <div class="d-icon" id="side-rocket"></div>
+              <div>
+                <div class="d-title" style="color:#fda4af;">2. 火箭【中等】</div>
+                <div class="d-desc">附圖觀念判讀（原子結構、氣體圓餅圖、反應圖）。答對下 10 層。</div>
+              </div>
+            </div>
+            <div class="item-detail-card">
+              <div class="d-icon" id="side-ufo"></div>
+              <div>
+                <div class="d-title" style="color:#7dd3fc;">3. 飛碟【困難】</div>
+                <div class="d-desc">進階附圖推論與會考題（週期表座標、樹狀分類、實驗圖）。答對下 20 層。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-section">
+          <h3>🧱 樓梯種類</h3>
+          <ul class="legend-list">
+            <li><span class="dot" style="background:linear-gradient(90deg,#7dd3fc,#38bdf8);"></span>普通晶石階梯：安全站立，隨畫面上升。</li>
+            <li><span class="dot" style="background:linear-gradient(90deg,#fb7185,#e11d48);"></span>尖刺陷阱階梯：踩中扣 3 格血並微彈起。</li>
+            <li><span class="dot" style="background:linear-gradient(90deg,#34d399,#10b981);"></span>彈簧躍動階梯：高彈力跳躍，爽快彈飛。</li>
+            <li><span class="dot" style="background:linear-gradient(90deg,#fbbf24,#d97706);"></span>流沙/易碎階梯：踩上後短暫震動並崩塌。</li>
+            <li><span class="dot" style="background:linear-gradient(90deg,#c084fc,#818cf8);"></span>左右移動階梯：平穩滑動，考驗落點抓準。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="controls-box">
+        <div><strong>操作方式：</strong></div>
+        <div>• 左右移動：<kbd>←</kbd> <kbd>→</kbd> 或 <kbd>A</kbd> <kbd>D</kbd>（支援手機觸控）</div>
+        <div>• 吃道具答題：觸碰道具立即跳出附圖題，答對發動！</div>
+        <div>• 備用道具欄：也可點下方道具槽或按 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 手機版左右控制按鈕 -->
+  <div class="touch-controls">
+    <button class="touch-btn" id="touchLeft" aria-label="向左移動">◀</button>
+    <button class="touch-btn" id="touchRight" aria-label="向右移動">▶</button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 考卷附圖 SVG 產生器（全內嵌向量圖，絕不漏圖）
+    // =========================================================================
+    const SVG_FIGS = {
+      // 6-1,6-2 第2題：元素週期表甲乙丙丁區域
+      pt_regions: `
+        <svg viewBox="0 0 340 135" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="9" text-anchor="middle">
+          <rect x="6" y="8" width="18" height="20" fill="#e2e8f0" stroke="#475569"/><text x="15" y="21">H</text>
+          <rect x="312" y="8" width="18" height="20" fill="#bae6fd" stroke="#0284c7"/><text x="321" y="21">He</text>
+          <rect x="6" y="28" width="18" height="20" fill="#fecdd3" stroke="#475569"/><text x="15" y="41">Li</text>
+          <rect x="24" y="28" width="18" height="20" fill="#fff" stroke="#475569"/><text x="33" y="41">Be</text>
+          <rect x="222" y="28" width="18" height="20" fill="#fef08a" stroke="#475569"/><text x="231" y="41">B</text>
+          <rect x="240" y="28" width="18" height="20" fill="#fff" stroke="#475569"/><text x="249" y="41">C</text>
+          <rect x="258" y="28" width="18" height="20" fill="#fff" stroke="#475569"/><text x="267" y="41">N</text>
+          <rect x="276" y="28" width="18" height="20" fill="#fff" stroke="#475569"/><text x="285" y="41">O</text>
+          <rect x="294" y="28" width="18" height="20" fill="#fff" stroke="#475569"/><text x="303" y="41">F</text>
+          <rect x="312" y="28" width="18" height="20" fill="#bae6fd" stroke="#0284c7"/><text x="321" y="41">Ne</text>
+          <rect x="6" y="48" width="18" height="20" fill="#fecdd3" stroke="#475569"/><text x="15" y="61">Na</text>
+          <rect x="24" y="48" width="18" height="20" fill="#fff" stroke="#475569"/><text x="33" y="61">Mg</text>
+          <rect x="222" y="48" width="18" height="20" fill="#fef08a" stroke="#475569"/><text x="231" y="61">Al</text>
+          <rect x="240" y="48" width="18" height="20" fill="#fff" stroke="#475569"/><text x="249" y="61">Si</text>
+          <rect x="258" y="48" width="18" height="20" fill="#fff" stroke="#475569"/><text x="267" y="61">P</text>
+          <rect x="276" y="48" width="18" height="20" fill="#fff" stroke="#475569"/><text x="285" y="61">S</text>
+          <rect x="294" y="48" width="18" height="20" fill="#fff" stroke="#475569"/><text x="303" y="61">Cl</text>
+          <rect x="312" y="48" width="18" height="20" fill="#bae6fd" stroke="#0284c7"/><text x="321" y="61">Ar</text>
+          <rect x="6" y="68" width="18" height="20" fill="#fecdd3" stroke="#475569"/><text x="15" y="81">K</text>
+          <rect x="24" y="68" width="18" height="20" fill="#fff" stroke="#475569"/><text x="33" y="81">Ca</text>
+          <rect x="42" y="68" width="180" height="40" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="3,2"/>
+          <text x="132" y="91" fill="#64748b" font-size="10">過渡金屬區</text>
+          <rect x="222" y="68" width="90" height="40" fill="#fff" stroke="#475569"/>
+          <rect x="312" y="68" width="18" height="20" fill="#bae6fd" stroke="#0284c7"/><text x="321" y="81">Kr</text>
+          <rect x="6" y="88" width="18" height="20" fill="#fecdd3" stroke="#475569"/><text x="15" y="101">Rb</text>
+          <rect x="24" y="88" width="18" height="20" fill="#fff" stroke="#475569"/><text x="33" y="101">Sr</text>
+          <rect x="312" y="88" width="18" height="20" fill="#bae6fd" stroke="#0284c7"/><text x="321" y="101">Xe</text>
+          <text x="15" y="122" font-size="12" font-weight="bold" fill="#e11d48">丙</text>
+          <text x="15" y="4" font-size="1" fill="none">.</text>
+          <text x="206" y="41" font-size="12" font-weight="bold" fill="#d97706">乙</text>
+          <text x="321" y="122" font-size="12" font-weight="bold" fill="#0284c7">丁</text>
+          <text x="296" y="19" font-size="12" font-weight="bold" fill="#0f172a">甲</text>
+        </svg>`,
+
+      // 6-1,6-2 第18題：乾電池與小燈泡通路圖
+      circuit_ab: `
+        <svg viewBox="0 0 260 90" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+          <rect x="25" y="16" width="210" height="54" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+          <rect x="20" y="34" width="14" height="18" fill="#fbbf24" stroke="#1e293b" stroke-width="1.5"/>
+          <text x="27" y="47" font-size="10" text-anchor="middle" font-weight="bold">+</text>
+          <line x1="125" y1="70" x2="175" y2="70" stroke="#f8fafc" stroke-width="6"/>
+          <circle cx="125" cy="70" r="4.5" fill="#0f172a"/>
+          <circle cx="175" cy="70" r="4.5" fill="#0f172a"/>
+          <text x="125" y="56" text-anchor="middle" font-weight="bold">a</text>
+          <text x="175" y="56" text-anchor="middle" font-weight="bold">b</text>
+          <circle cx="130" cy="16" r="12" fill="#fef08a" stroke="#1e293b" stroke-width="2"/>
+          <path d="M123 18 Q130 8 137 18" fill="none" stroke="#b45309" stroke-width="1.5"/>
+        </svg>`,
+
+      // 6-1,6-2 第40題：部分元素週期表 Si/P/S/Cl
+      pt_si_cl: `
+        <svg viewBox="0 0 200 102" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="11" text-anchor="middle">
+          <g fill="#f1f5f9" stroke="#334155" stroke-width="1.4">
+            <rect x="10" y="6" width="44" height="28"/><rect x="54" y="6" width="44" height="28"/><rect x="98" y="6" width="44" height="28"/><rect x="142" y="6" width="44" height="28"/>
+            <rect x="10" y="34" width="44" height="28"/><rect x="54" y="34" width="44" height="28"/><rect x="98" y="34" width="44" height="28"/><rect x="142" y="34" width="44" height="28"/>
+            <rect x="10" y="62" width="44" height="28"/><rect x="54" y="62" width="44" height="28"/><rect x="98" y="62" width="44" height="28"/><rect x="142" y="62" width="44" height="28"/>
+          </g>
+          <g fill="#0f172a" font-weight="bold">
+            <text x="32" y="24">₁₄Si</text><text x="76" y="24">₁₅P</text><text x="120" y="24">₁₆S</text><text x="164" y="24">₁₇Cl</text>
+            <text x="32" y="52">₃₂Ge</text><text x="76" y="52">₃₃As</text><text x="120" y="52">₃₄Se</text><text x="164" y="52">₃₅Br</text>
+            <text x="32" y="80">₅₀Sn</text><text x="76" y="80">₅₁Sb</text><text x="120" y="80">₅₂Te</text><text x="164" y="80">₅₃I</text>
+          </g>
+        </svg>`,
+
+      // 6-1,6-2 第48題：金屬浮在水面燃燒燒杯
+      beaker_metal: `
+        <svg viewBox="0 0 140 105" xmlns="http://www.w3.org/2000/svg">
+          <path d="M30 14 V92 Q30 98 36 98 H104 Q110 98 110 92 V14" fill="none" stroke="#1e293b" stroke-width="3"/>
+          <rect x="32" y="42" width="76" height="54" fill="#bae6fd" opacity="0.8"/>
+          <circle cx="62" cy="40" r="8" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+          <path d="M56 32 Q62 12 68 32 Z" fill="#f97316"/>
+          <path d="M59 32 Q62 20 65 32 Z" fill="#fef08a"/>
+          <circle cx="48" cy="52" r="2.2" fill="#fff"/><circle cx="72" cy="48" r="2.5" fill="#fff"/>
+          <circle cx="58" cy="60" r="2" fill="#fff"/><circle cx="80" cy="56" r="2" fill="#fff"/>
+        </svg>`,
+
+      // 6-1,6-2 第61題：甲～辛部分週期表
+      pt_jia_xin: `
+        <svg viewBox="0 0 280 96" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="11" text-anchor="middle">
+          <rect x="10" y="16" width="22" height="58" fill="#fecdd3" stroke="#334155"/>
+          <rect x="32" y="16" width="22" height="58" fill="#fef3c7" stroke="#334155"/>
+          <rect x="54" y="34" width="110" height="40" fill="#e2e8f0" stroke="#64748b"/>
+          <rect x="164" y="16" width="22" height="58" fill="#dbeafe" stroke="#334155"/>
+          <rect x="186" y="16" width="22" height="58" fill="#dbeafe" stroke="#334155"/>
+          <rect x="208" y="16" width="22" height="58" fill="#dbeafe" stroke="#334155"/>
+          <rect x="230" y="16" width="22" height="58" fill="#dbeafe" stroke="#334155"/>
+          <rect x="252" y="4" width="22" height="70" fill="#bae6fd" stroke="#0284c7"/>
+          <text x="21" y="46" font-weight="bold">甲</text><text x="43" y="46" font-weight="bold">丙</text>
+          <text x="263" y="20" font-weight="bold">乙</text>
+          <text x="175" y="48" font-weight="bold">丁</text><text x="197" y="32" font-weight="bold">戊</text>
+          <text x="219" y="32" font-weight="bold">己</text><text x="219" y="52" font-weight="bold">庚</text>
+          <text x="241" y="52" font-weight="bold">辛</text>
+        </svg>`,
+
+      // 6-3~6-4 第1題：粒子模型甲乙丙丁
+      particles_element: `
+        <svg viewBox="0 0 280 95" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="11" text-anchor="middle">
+          <g fill="#f8fafc" stroke="#334155" stroke-width="1.5">
+            <rect x="6" y="18" width="60" height="60"/><rect x="74" y="18" width="60" height="60"/>
+            <rect x="142" y="18" width="60" height="60"/><rect x="210" y="18" width="60" height="60"/>
+          </g>
+          <text x="36" y="13" font-weight="bold">甲</text><text x="104" y="13" font-weight="bold">乙</text>
+          <text x="172" y="13" font-weight="bold">丙</text><text x="240" y="13" font-weight="bold">丁</text>
+          <!-- 甲: 雙原子同種白球 -->
+          <circle cx="20" cy="34" r="5" fill="#fff" stroke="#0f172a"/><circle cx="30" cy="34" r="5" fill="#fff" stroke="#0f172a"/>
+          <circle cx="44" cy="54" r="5" fill="#fff" stroke="#0f172a"/><circle cx="54" cy="54" r="5" fill="#fff" stroke="#0f172a"/>
+          <circle cx="22" cy="64" r="5" fill="#fff" stroke="#0f172a"/><circle cx="32" cy="64" r="5" fill="#fff" stroke="#0f172a"/>
+          <!-- 乙: 單原子白球 -->
+          <circle cx="90" cy="34" r="5" fill="#fff" stroke="#0f172a"/><circle cx="116" cy="40" r="5" fill="#fff" stroke="#0f172a"/>
+          <circle cx="96" cy="58" r="5" fill="#fff" stroke="#0f172a"/><circle cx="118" cy="64" r="5" fill="#fff" stroke="#0f172a"/>
+          <!-- 丙: 黑白混合雙原子 -->
+          <circle cx="156" cy="34" r="5" fill="#0f172a"/><circle cx="166" cy="34" r="5" fill="#fff" stroke="#0f172a"/>
+          <circle cx="180" cy="54" r="5" fill="#0f172a"/><circle cx="190" cy="54" r="5" fill="#fff" stroke="#0f172a"/>
+          <circle cx="160" cy="64" r="5" fill="#fff" stroke="#0f172a"/><circle cx="170" cy="64" r="5" fill="#0f172a"/>
+          <!-- 丁: 化合物 -->
+          <circle cx="224" cy="36" r="5" fill="#0f172a"/><circle cx="234" cy="36" r="5" fill="#fff" stroke="#0f172a"/>
+          <circle cx="244" cy="62" r="5" fill="#0f172a"/><circle cx="254" cy="62" r="5" fill="#fff" stroke="#0f172a"/>
+        </svg>`,
+
+      // 6-3~6-4 第17題：He-6 原子模型（2質子、2電子、4中子）
+      atom_he6: `
+        <svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="10" text-anchor="middle">
+          <circle cx="60" cy="55" r="42" fill="none" stroke="#334155" stroke-width="1.5"/>
+          <circle cx="60" cy="13" r="6" fill="#0f172a"/><text x="60" y="16" fill="#fff">-</text>
+          <circle cx="60" cy="97" r="6" fill="#0f172a"/><text x="60" y="100" fill="#fff">-</text>
+          <circle cx="60" cy="55" r="18" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>
+          <circle cx="52" cy="49" r="5.5" fill="#ef4444"/><text x="52" y="52.5" fill="#fff">+</text>
+          <circle cx="68" cy="61" r="5.5" fill="#ef4444"/><text x="68" y="64.5" fill="#fff">+</text>
+          <circle cx="66" cy="47" r="5.5" fill="#94a3b8"/>
+          <circle cx="54" cy="63" r="5.5" fill="#94a3b8"/>
+        </svg>`,
+
+      // 6-3~6-4 第47題：乾燥大氣組成圓餅圖
+      air_pie: `
+        <svg viewBox="0 0 220 105" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="11">
+          <circle cx="80" cy="52" r="42" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+          <path d="M80 52 L80 10 A42 42 0 0 1 118 70 Z" fill="#94a3b8" stroke="#334155"/>
+          <path d="M80 52 L118 70 A42 42 0 0 1 116 74 Z" fill="#475569"/>
+          <text x="52" y="50" font-weight="bold">78.1%</text>
+          <text x="86" y="76" font-weight="bold">20.9%</text>
+          <line x1="120" y1="60" x2="148" y2="54" stroke="#334155"/>
+          <text x="152" y="56">0.9%</text>
+          <line x1="118" y1="66" x2="148" y2="72" stroke="#334155"/>
+          <text x="152" y="75">0.1%</text>
+        </svg>`,
+
+      // 6-3~6-4 第48題：物質分類樹狀圖
+      classify_tree: `
+        <svg viewBox="0 0 260 95" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="11" text-anchor="middle">
+          <text x="26" y="52" font-weight="bold">物質</text>
+          <path d="M44 48 H66 V28 H82 M66 48 V70 H82" fill="none" stroke="#334155" stroke-width="1.5"/>
+          <rect x="82" y="18" width="32" height="20" fill="#fef08a" stroke="#334155"/><text x="98" y="32" font-weight="bold">甲</text>
+          <rect x="82" y="60" width="32" height="20" fill="#fef08a" stroke="#334155"/><text x="98" y="74" font-weight="bold">乙</text>
+          <path d="M114 28 H134 V16 H148 M134 28 V42 H148" fill="none" stroke="#334155" stroke-width="1.5"/>
+          <text x="166" y="20">元素</text><line x1="184" y1="16" x2="202" y2="16" stroke="#334155"/>
+          <rect x="202" y="6" width="32" height="20" fill="#bae6fd" stroke="#334155"/><text x="218" y="20" font-weight="bold">丙</text>
+          <text x="166" y="46">化合物</text><line x1="186" y1="42" x2="202" y2="42" stroke="#334155"/>
+          <rect x="202" y="32" width="32" height="20" fill="#bae6fd" stroke="#334155"/><text x="218" y="46" font-weight="bold">丁</text>
+        </svg>`,
+
+      // 6-3~6-4 第66題：氧化汞受熱分解實驗圖
+      hgo_exp: `
+        <svg viewBox="0 0 210 105" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="10">
+          <rect x="40" y="18" width="34" height="72" rx="4" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+          <rect x="42" y="72" width="30" height="16" fill="#94a3b8"/>
+          <rect x="42" y="54" width="30" height="10" fill="#f87171"/>
+          <text x="84" y="83">汞 (Hg)</text>
+          <text x="84" y="62">氧化汞 (HgO)</text>
+          <text x="84" y="34">氧氣 (O₂)</text>
+          <circle cx="155" cy="24" r="10" fill="#fef08a" stroke="#f59e0b" stroke-width="1.5"/>
+          <line x1="145" y1="28" x2="62" y2="57" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <line x1="145" y1="20" x2="54" y2="55" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3,2"/>
+        </svg>`,
+
+      // 6-3~6-4 第71題：純物質與氧化物文氏圖
+      venn_oxide: `
+        <svg viewBox="0 0 210 100" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="11" text-anchor="middle">
+          <ellipse cx="105" cy="50" rx="82" ry="38" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+          <ellipse cx="115" cy="56" rx="40" ry="20" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+          <text x="72" y="36" font-weight="bold">純物質</text>
+          <text x="115" y="60" font-weight="bold">氧化物</text>
+        </svg>`,
+
+      // 6-3~6-4 第79題：C + O₂ → CO₂ 粒子反應圖
+      c_o2_co2: `
+        <svg viewBox="0 0 270 72" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14" text-anchor="middle">
+          <text x="36" y="20" font-weight="bold">C</text>
+          <circle cx="36" cy="46" r="11" fill="#0f172a"/>
+          <text x="76" y="51" font-weight="bold">+</text>
+          <text x="118" y="20" font-weight="bold">O₂</text>
+          <circle cx="108" cy="46" r="10" fill="#94a3b8" stroke="#334155"/>
+          <circle cx="128" cy="46" r="10" fill="#94a3b8" stroke="#334155"/>
+          <line x1="154" y1="46" x2="188" y2="46" stroke="#0f172a" stroke-width="2"/>
+          <polygon points="188,42 196,46 188,50" fill="#0f172a"/>
+          <text x="232" y="20" font-weight="bold">CO₂</text>
+          <circle cx="212" cy="46" r="10" fill="#94a3b8" stroke="#334155"/>
+          <circle cx="232" cy="46" r="11" fill="#0f172a"/>
+          <circle cx="252" cy="46" r="10" fill="#94a3b8" stroke="#334155"/>
+        </svg>`,
+
+      // 6-3~6-4 第91題：某電中性原子模型甲乙丙丁
+      atom_91: `
+        <svg viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="10.5">
+          <circle cx="70" cy="50" r="36" fill="none" stroke="#334155" stroke-width="1.5"/>
+          <circle cx="70" cy="14" r="5" fill="#0f172a"/><text x="70" y="17.5" fill="#fff" text-anchor="middle">-</text>
+          <circle cx="70" cy="86" r="5" fill="#0f172a"/><text x="70" y="89.5" fill="#fff" text-anchor="middle">-</text>
+          <circle cx="106" cy="50" r="5" fill="#0f172a"/><text x="106" y="53.5" fill="#fff" text-anchor="middle">-</text>
+          <circle cx="70" cy="50" r="12" fill="#cbd5e1" stroke="#334155"/>
+          <text x="16" y="22" font-weight="bold">甲(原子核)</text>
+          <line x1="60" y1="26" x2="66" y2="42" stroke="#334155"/>
+          <text x="122" y="54" font-weight="bold">乙(核外電子)</text>
+          <circle cx="188" cy="50" r="24" fill="#e2e8f0" stroke="#334155" stroke-dasharray="3,2"/>
+          <circle cx="178" cy="44" r="6" fill="#ef4444"/><text x="178" y="47.5" fill="#fff" text-anchor="middle">+</text>
+          <circle cx="198" cy="44" r="6" fill="#94a3b8"/>
+          <circle cx="188" cy="60" r="6" fill="#ef4444"/><text x="188" y="63.5" fill="#fff" text-anchor="middle">+</text>
+          <text x="172" y="20" font-weight="bold">丙(+)</text><text x="200" y="20" font-weight="bold">丁(0)</text>
+        </svg>`,
+
+      // 6-3~6-4 第100題：氣體分類樹狀圖
+      gas_tree: `
+        <svg viewBox="0 0 265 95" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="10.5" text-anchor="middle">
+          <text x="26" y="50" font-weight="bold">純物質</text>
+          <path d="M46 46 H62 V28 H76 M62 46 V70 H76" fill="none" stroke="#334155" stroke-width="1.5"/>
+          <rect x="76" y="18" width="32" height="20" fill="#fef08a" stroke="#334155"/><text x="92" y="32" font-weight="bold">甲</text>
+          <text x="120" y="74">單原子，例：氦氣</text>
+          <path d="M108 28 H126 V16 H142 M126 28 V44 H142" fill="none" stroke="#334155" stroke-width="1.5"/>
+          <text x="166" y="20">元素，例：</text>
+          <rect x="196" y="6" width="32" height="20" fill="#bae6fd" stroke="#334155"/><text x="212" y="20" font-weight="bold">丙</text>
+          <rect x="142" y="34" width="30" height="20" fill="#fef08a" stroke="#334155"/><text x="157" y="48" font-weight="bold">乙</text>
+          <text x="192" y="48">，例：</text>
+          <rect x="210" y="34" width="32" height="20" fill="#bae6fd" stroke="#334155"/><text x="226" y="48" font-weight="bold">丁</text>
+        </svg>`
+    };
+
+    // =========================================================================
+    // 國中自然 6-1～6-4 附圖題庫（每題必含 fig 屬性）
+    // =========================================================================
+    const QUESTION_BANK = {
+      // 醫藥包（容易）
+      medkit: [
+        {
+          q: '附圖為導線連接乾電池和小燈泡，則在 a、b 間連接下列何者時，小燈泡不會亮？',
+          fig: SVG_FIGS.circuit_ab,
+          opts: ['(A) 銅線', '(B) 石墨棒', '(C) 鐵絲', '(D) 玻璃棒'],
+          ans: 'D'
+        },
+        {
+          q: '附圖甲、乙、丙、丁四種物質的粒子模型中，何者屬於「元素」？',
+          fig: SVG_FIGS.particles_element,
+          opts: ['(A) 丙丁', '(B) 甲乙', '(C) 甲乙丙', '(D) 甲丙'],
+          ans: 'B'
+        },
+        {
+          q: '附圖中甲為原子核，乙為核外電子，則下列敘述何者錯誤？',
+          fig: SVG_FIGS.atom_91,
+          opts: ['(A) 甲的質量幾乎等於整個原子的質量', '(B) 乙和丙的質量相差極大', '(C) 乙和丙所帶電性相反', '(D) 甲和丁所帶電性相同'],
+          ans: 'D'
+        },
+        {
+          q: '附圖為物質組成關係圖（灰色範圍包含氧化物，且屬於純物質），則灰色範圍最可能為何？【107 會考】',
+          fig: SVG_FIGS.venn_oxide,
+          opts: ['(A) 元素', '(B) 化合物', '(C) 混合物', '(D) 聚合物'],
+          ans: 'B'
+        },
+        {
+          q: '附圖為碳原子與氧分子結合生成二氧化碳的反應示意圖，下列敘述何者錯誤？',
+          fig: SVG_FIGS.c_o2_co2,
+          opts: ['(A) 反應前、後原子重新排列組合', '(B) 氧分子是由 2 個氧原子所組成', '(C) 每一個原有的原子分裂，並產生新原子', '(D) 反應前、後各種原子的數目不變'],
+          ans: 'C'
+        }
+      ],
+
+      // 火箭（中等）
+      rocket: [
+        {
+          q: '消防員表示：「這輛槽車所載運的物質為鈍氣，危險性較低……」。槽車所載運的化學物質最可能會在附圖週期表中的哪一區域？【108 會考】',
+          fig: SVG_FIGS.pt_regions,
+          opts: ['(A) 甲', '(B) 乙', '(C) 丙', '(D) 丁'],
+          ans: 'D'
+        },
+        {
+          q: '武漢將鋁、鉀、鐵、銅四種金屬顆粒分別投入水中，則哪一種金屬的反應情形與附圖中浮在水面燃燒的狀況最相似？',
+          fig: SVG_FIGS.beaker_metal,
+          opts: ['(A) 鋁', '(B) 鉀', '(C) 銅', '(D) 鐵'],
+          ans: 'B'
+        },
+        {
+          q: '關於附圖所示之原子模型（紅球為質子+、灰球為中子、黑球為電子-），下列敘述何者錯誤？',
+          fig: SVG_FIGS.atom_he6,
+          opts: ['(A) 原子序＝2', '(B) 質量數＝6', '(C) 中子數＝2', '(D) 為電中性'],
+          ans: 'C'
+        },
+        {
+          q: '附圖為乾燥大氣的組成百分率圖，根據此圖，關於大氣氣體的組成，下列敘述何者正確？【106 會考】',
+          fig: SVG_FIGS.air_pie,
+          opts: ['(A) 單原子氣體分子約占 78.1%', '(B) 雙原子氣體分子約占 99.0%', '(C) 單原子氣體分子約占 0.1%', '(D) 雙原子氣體分子約占 79.1%'],
+          ans: 'B'
+        },
+        {
+          q: '附圖為物質分類樹狀圖，下列敘述何者正確？',
+          fig: SVG_FIGS.classify_tree,
+          opts: ['(A) 甲為混合物', '(B) 乙為純物質', '(C) 丙可能為氧氣', '(D) 丁可能為黃銅'],
+          ans: 'C'
+        }
+      ],
+
+      // 飛碟（困難）
+      ufo: [
+        {
+          q: '玉芬說：此元素與 As 不同族、與 Ge 不同週期。小嵐說：此元素與 Te 不同族、與 Cl 不同週期。依附圖推測，此元素原子序可能為？【110 會考】',
+          fig: SVG_FIGS.pt_si_cl,
+          opts: ['(A) 14 或 15', '(B) 15 或 16', '(C) 50 或 51', '(D) 50 或 53'],
+          ans: 'C'
+        },
+        {
+          q: '附圖為部分的元素週期表，該表中標示有甲～辛八種元素，請問其中何者屬於非金屬元素？',
+          fig: SVG_FIGS.pt_jia_xin,
+          opts: ['(A) 甲丙丁', '(B) 甲丙丁戊', '(C) 乙戊己庚辛', '(D) 甲丙丁庚辛'],
+          ans: 'C'
+        },
+        {
+          q: '科學家卜利士力以凸透鏡將陽光聚焦在紅色氧化汞上（氧化汞→汞＋氧），如附圖所示，下列敘述何者錯誤？',
+          fig: SVG_FIGS.hgo_exp,
+          opts: ['(A) 氧化汞為化合物', '(B) 定壓下氧化汞的熔點為一定值', '(C) 此為化學反應', '(D) 汞和氧氣為純物質，氧化汞為混合物'],
+          ans: 'D'
+        },
+        {
+          q: '阿彥將氣體分類如附圖所示，並在每一分類各舉一個例子。關於其中甲、乙、丙、丁所填入的內容，下列何者合理？【110 會考補考】',
+          fig: SVG_FIGS.gas_tree,
+          opts: ['(A) 甲是雙原子，丙是臭氧', '(B) 甲是多原子，丙是甲烷', '(C) 乙是混合物，丁是空氣', '(D) 乙是化合物，丁是氨氣'],
+          ans: 'D'
+        }
+      ]
+    };
+
+    const usedIndices = { medkit: [], rocket: [], ufo: [] };
+
+    function getRandomQuestion(type) {
+      const pool = QUESTION_BANK[type] || QUESTION_BANK.medkit;
+      if (usedIndices[type].length >= pool.length) usedIndices[type] = [];
+      const available = [];
+      for (let i = 0; i < pool.length; i++) {
+        if (!usedIndices[type].includes(i)) available.push(i);
+      }
+      const pickedIdx = available[Math.floor(Math.random() * available.length)];
+      usedIndices[type].push(pickedIdx);
+      return pool[pickedIdx];
+    }
+
+    // =========================================================================
+    // 精緻向量 SVG 圖示產生器
+    // =========================================================================
+    function createItemSVG(type, size = 30) {
+      if (type === 'medkit') {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="mkBody" x1="8" y1="12" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/>
+              </linearGradient>
+              <linearGradient id="mkCross" x1="24" y1="17" x2="24" y2="35" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ff6b8b"/><stop offset="100%" stop-color="#e11d48"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="24" cy="42" rx="14" ry="3.5" fill="rgba(16,185,129,0.35)"/>
+            <path d="M18 12V9C18 7.34315 19.3431 6 21 6H27C28.6569 6 30 7.34315 30 9V12" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+            <rect x="7" y="12" width="34" height="27" rx="7" fill="url(#mkBody)" stroke="#f8fafc" stroke-width="1.5"/>
+            <rect x="7" y="29" width="34" height="10" rx="5" fill="#cbd5e1" fill-opacity="0.55"/>
+            <path d="M21.5 18H26.5V23H31.5V28H26.5V33H21.5V28H16.5V23H21.5V18Z" fill="url(#mkCross)"/>
+            <circle cx="35" cy="17" r="2.2" fill="#6ee7b7"/>
+          </svg>`;
+      }
+      if (type === 'rocket') {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="rkHull" x1="14" y1="5" x2="34" y2="33" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f8fafc"/><stop offset="55%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/>
+              </linearGradient>
+              <linearGradient id="rkNose" x1="24" y1="3" x2="24" y2="16" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#be123c"/>
+              </linearGradient>
+              <linearGradient id="rkFlame" x1="24" y1="32" x2="24" y2="46" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fef08a"/><stop offset="45%" stop-color="#fb923c"/><stop offset="100%" stop-color="#ef4444"/>
+              </linearGradient>
+            </defs>
+            <path d="M19 32C17.5 38 19.5 43.5 24 46C28.5 43.5 30.5 38 29 32H19Z" fill="url(#rkFlame)"/>
+            <path d="M21.5 32C20.5 36 22 39.5 24 41.5C26 39.5 27.5 36 26.5 32H21.5Z" fill="#fffbeb"/>
+            <path d="M15 22L9 29L15 31V22Z" fill="#f43f5e"/><path d="M33 22L39 29L33 31V22Z" fill="#f43f5e"/>
+            <path d="M24 3C18.5 9.5 16 17.5 16 32H32C32 17.5 29.5 9.5 24 3Z" fill="url(#rkHull)" stroke="#ffffff" stroke-width="1.2"/>
+            <path d="M24 3C21.2 6.5 19.4 10.5 18.4 14.5H29.6C28.6 10.5 26.8 6.5 24 3Z" fill="url(#rkNose)"/>
+            <circle cx="24" cy="21" r="4.5" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1.8"/>
+            <circle cx="22.8" cy="19.8" r="1.4" fill="#ffffff"/>
+          </svg>`;
+      }
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ufoDome" x1="24" y1="8" x2="24" y2="23" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#e0f2fe"/><stop offset="65%" stop-color="#38bdf8" stop-opacity="0.78"/><stop offset="100%" stop-color="#0284c7" stop-opacity="0.85"/>
+            </linearGradient>
+            <linearGradient id="ufoDisc" x1="6" y1="23" x2="42" y2="29" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#94a3b8"/><stop offset="50%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+            <linearGradient id="ufoBeam" x1="24" y1="29" x2="24" y2="46" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.58"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M15 29L10 46H38L33 29H15Z" fill="url(#ufoBeam)"/>
+          <path d="M14 22C14 14.8 18.5 10 24 10C29.5 10 34 14.8 34 22H14Z" fill="url(#ufoDome)" stroke="#bae6fd" stroke-width="1.2"/>
+          <path d="M18.5 14.5C20 12.6 22 11.8 24 11.8" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+          <ellipse cx="24" cy="25.5" rx="19" ry="5.5" fill="url(#ufoDisc)" stroke="#e2e8f0" stroke-width="1.2"/>
+          <circle cx="13" cy="26" r="2" fill="#fde047"/><circle cx="24" cy="27.2" r="2" fill="#34d399"/><circle cx="35" cy="26" r="2" fill="#f472b6"/>
+        </svg>`;
+    }
+
+    document.getElementById('icon-medkit').innerHTML = createItemSVG('medkit', 28);
+    document.getElementById('icon-rocket').innerHTML = createItemSVG('rocket', 28);
+    document.getElementById('icon-ufo').innerHTML = createItemSVG('ufo', 28);
+    document.getElementById('prev-medkit').innerHTML = createItemSVG('medkit', 34);
+    document.getElementById('prev-rocket').innerHTML = createItemSVG('rocket', 34);
+    document.getElementById('prev-ufo').innerHTML = createItemSVG('ufo', 34);
+    document.getElementById('side-medkit').innerHTML = createItemSVG('medkit', 32);
+    document.getElementById('side-rocket').innerHTML = createItemSVG('rocket', 32);
+    document.getElementById('side-ufo').innerHTML = createItemSVG('ufo', 32);
+
+    // =========================================================================
+    // 輕量 Web Audio 音效合成器
+    // =========================================================================
+    class SoundFX {
+      constructor() { this.ctx = null; this.enabled = true; }
+      ensure() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return this.ctx;
+      }
+      playTone(freq, endFreq, duration, type = 'sine', gainVal = 0.12) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), now + duration);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+      jump() { this.playTone(260, 440, 0.09, 'sine', 0.07); }
+      spring() { this.playTone(280, 760, 0.18, 'triangle', 0.12); }
+      hurt() { this.playTone(210, 75, 0.22, 'sawtooth', 0.12); }
+      pickup() {
+        this.playTone(520, 780, 0.11, 'sine', 0.11);
+        setTimeout(() => this.playTone(780, 1040, 0.13, 'sine', 0.1), 70);
+      }
+      heal() {
+        this.playTone(440, 587, 0.14, 'sine', 0.12);
+        setTimeout(() => this.playTone(587, 880, 0.22, 'triangle', 0.12), 90);
+      }
+      rocket() { this.playTone(140, 620, 0.45, 'sawtooth', 0.13); }
+      ufo() {
+        this.playTone(390, 980, 0.25, 'sine', 0.12);
+        setTimeout(() => this.playTone(980, 520, 0.32, 'triangle', 0.11), 180);
+      }
+      gameOver() { this.playTone(320, 110, 0.45, 'sawtooth', 0.14); }
+    }
+
+    const sfx = new SoundFX();
+    const soundBtn = document.getElementById('soundBtn');
+    soundBtn.addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      soundBtn.textContent = sfx.enabled ? '🔊' : '🔇';
+    });
+
+    // =========================================================================
+    // 遊戲常數與狀態
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    const WALL_W = 16;
+    const CEILING_SPIKE_H = 18;
+    const MAX_HP = 12;
+    const FLOOR_PX = 132;
+    const STORAGE_KEY = 'kid_stairs_best_floor_v1';
+    let bestFloor = Number(localStorage.getItem(STORAGE_KEY) || 0);
+
+    const state = {
+      mode: 'start',
+      hp: MAX_HP,
+      maxHp: MAX_HP,
+      scrollPx: 0,
+      floor: 0,
+      baseScrollSpeed: 76,
+      time: 0,
+      shakeTimer: 0,
+      shakeIntensity: 0,
+      healFlashTimer: 0,
+      inventory: { medkit: 0, rocket: 0, ufo: 0 },
+      activeQuiz: null,
+      quizCount: 0,
+      warp: null,
+      invulnTimer: 0,
+      player: {
+        x: W / 2, y: 120, vx: 0, vy: 0, w: 28, h: 34,
+        facing: 1, walkPhase: 0, grounded: false, currentStepId: null
+      },
+      steps: [],
+      pickups: [],
+      particles: [],
+      floatTexts: [],
+      nextStepId: 1,
+      ambientMotes: []
+    };
+
+    for (let i = 0; i < 36; i++) {
+      state.ambientMotes.push({
+        x: WALL_W + Math.random() * (W - WALL_W * 2),
+        y: Math.random() * H,
+        r: 1 + Math.random() * 2.2,
+        speedY: 10 + Math.random() * 20,
+        alpha: 0.15 + Math.random() * 0.45,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    // =========================================================================
+    // UI 同步與答題視窗（含附圖渲染）
+    // =========================================================================
+    const hpBarsEl = document.getElementById('hpBars');
+    const hpTextEl = document.getElementById('hpText');
+    const floorNumEl = document.getElementById('floorNum');
+    const bestFloorTextEl = document.getElementById('bestFloorText');
+
+    const quizModalEl = document.getElementById('quizModal');
+    const quizDiffBadgeEl = document.getElementById('quizDiffBadge');
+    const quizQNoEl = document.getElementById('quizQNo');
+    const quizQuestionEl = document.getElementById('quizQuestion');
+    const quizFigureEl = document.getElementById('quizFigure');
+    const quizOptionsEl = document.getElementById('quizOptions');
+    const quizFeedbackEl = document.getElementById('quizFeedback');
+
+    function buildHpSegments() {
+      hpBarsEl.innerHTML = '';
+      for (let i = 0; i < MAX_HP; i++) {
+        const seg = document.createElement('div');
+        seg.className = 'hp-seg';
+        hpBarsEl.appendChild(seg);
+      }
+    }
+    buildHpSegments();
+
+    function syncHUD(healed = false) {
+      const hpInt = Math.max(0, Math.min(MAX_HP, Math.ceil(state.hp)));
+      hpTextEl.textContent = `${hpInt} / ${MAX_HP}`;
+      const segs = hpBarsEl.children;
+      for (let i = 0; i < MAX_HP; i++) {
+        segs[i].classList.toggle('active', i < hpInt);
+        if (healed && i < hpInt) {
+          segs[i].classList.remove('heal-flash');
+          void segs[i].offsetWidth;
+          segs[i].classList.add('heal-flash');
+          setTimeout(() => segs[i].classList.remove('heal-flash'), 450);
+        }
+      }
+      floorNumEl.textContent = `${state.floor} 層`;
+      bestFloorTextEl.textContent = `最高 ${bestFloor} 層`;
+      ['medkit', 'rocket', 'ufo'].forEach((type) => {
+        const count = state.inventory[type];
+        document.getElementById(`count-${type}`).textContent = count;
+        document.getElementById(`slot-${type}`).classList.toggle('empty', count <= 0 || state.mode !== 'playing');
+      });
+    }
+
+    function addFloatText(x, y, text, color = '#fde68a') {
+      state.floatTexts.push({ x, y, text, color, life: 1.05, maxLife: 1.05 });
+    }
+
+    function spawnParticles(x, y, count, colors, speedMin = 40, speedMax = 180, sizeMax = 5) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = speedMin + Math.random() * (speedMax - speedMin);
+        state.particles.push({
+          x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          size: 2 + Math.random() * (sizeMax - 2),
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 0.45 + Math.random() * 0.45, maxLife: 0.9
+        });
+      }
+    }
+
+    function executeItemEffect(type) {
+      const slot = document.getElementById(`slot-${type}`);
+      slot.classList.remove('pulse-use');
+      void slot.offsetWidth;
+      slot.classList.add('pulse-use');
+      const p = state.player;
+
+      if (type === 'medkit') {
+        const before = state.hp;
+        state.hp = Math.min(state.maxHp, state.hp + 4);
+        const recovered = Math.round((state.hp - before) * 10) / 10;
+        sfx.heal();
+        state.healFlashTimer = 0.65;
+        spawnParticles(p.x, p.y, 26, ['#34d399', '#6ee7b7', '#ffffff', '#fda4af'], 35, 145, 5.5);
+        addFloatText(p.x, p.y - 24, recovered > 0 ? `答對！醫藥包 +${recovered} 血` : '答對！生命值已滿', '#6ee7b7');
+        syncHUD(true);
+      } else if (type === 'rocket') {
+        sfx.rocket();
+        state.warp = { type: 'rocket', startScrollPx: state.scrollPx, targetScrollPx: state.scrollPx + FLOOR_PX * 10, invulnAfter: 1.3 };
+        p.vy = 0; p.grounded = false; p.currentStepId = null;
+        state.shakeTimer = 0.75; state.shakeIntensity = 5;
+        addFloatText(p.x, p.y - 28, '🚀 答對！火箭往下 10 層', '#fda4af');
+        syncHUD();
+      } else if (type === 'ufo') {
+        sfx.ufo();
+        state.warp = { type: 'ufo', startScrollPx: state.scrollPx, targetScrollPx: state.scrollPx + FLOOR_PX * 20, invulnAfter: 1.6 };
+        p.vy = 0; p.grounded = false; p.currentStepId = null;
+        state.shakeTimer = 0.85; state.shakeIntensity = 6;
+        addFloatText(p.x, p.y - 28, '🛸 答對！飛碟往下 20 層', '#7dd3fc');
+        syncHUD();
+      }
+    }
+
+    function openQuizForItem(type, fromInventory = false) {
+      if (state.mode !== 'playing' || state.warp) return;
+
+      const itemObj = getRandomQuestion(type);
+      state.quizCount += 1;
+      state.mode = 'quiz';
+      state.activeQuiz = { type, fromInventory, question: itemObj, answered: false };
+
+      const diffConfig = {
+        medkit: { label: '🩺 醫藥包 · 容易', cls: 'easy' },
+        rocket: { label: '🚀 火箭 · 中等', cls: 'medium' },
+        ufo: { label: '🛸 飛碟 · 困難', cls: 'hard' }
+      }[type];
+
+      quizDiffBadgeEl.textContent = diffConfig.label;
+      quizDiffBadgeEl.className = `quiz-diff ${diffConfig.cls}`;
+      quizQNoEl.textContent = `第 ${state.quizCount} 題`;
+      quizQuestionEl.textContent = itemObj.q;
+
+      if (itemObj.fig) {
+        quizFigureEl.innerHTML = itemObj.fig;
+        quizFigureEl.style.display = 'flex';
+      } else {
+        quizFigureEl.innerHTML = '';
+        quizFigureEl.style.display = 'none';
+      }
+
+      quizFeedbackEl.textContent = '請依附圖選出正確答案！';
+      quizFeedbackEl.style.color = '#cbd5e1';
+
+      quizOptionsEl.innerHTML = '';
+      ['A', 'B', 'C', 'D'].forEach((letter, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt-btn';
+        btn.textContent = itemObj.opts[idx] || `(${letter})`;
+        btn.addEventListener('click', () => handleAnswerSelection(letter, btn));
+        quizOptionsEl.appendChild(btn);
+      });
+
+      quizModalEl.classList.remove('hidden');
+      syncHUD();
+    }
+
+    function handleAnswerSelection(chosenLetter, clickedBtn) {
+      if (!state.activeQuiz || state.activeQuiz.answered) return;
+      state.activeQuiz.answered = true;
+
+      const { type, fromInventory, question } = state.activeQuiz;
+      const isCorrect = chosenLetter === question.ans;
+      const allBtns = Array.from(quizOptionsEl.querySelectorAll('.quiz-opt-btn'));
+      allBtns.forEach((b) => { b.disabled = true; });
+
+      if (isCorrect) {
+        clickedBtn.classList.add('correct');
+        quizFeedbackEl.textContent = '✅ 回答正確！道具效果發動！';
+        quizFeedbackEl.style.color = '#6ee7b7';
+        sfx.pickup();
+      } else {
+        clickedBtn.classList.add('wrong');
+        const ansIdx = ['A', 'B', 'C', 'D'].indexOf(question.ans);
+        if (allBtns[ansIdx]) allBtns[ansIdx].classList.add('correct');
+        quizFeedbackEl.textContent = `❌ 回答錯誤（正確答案：${question.ans}），道具未發動！`;
+        quizFeedbackEl.style.color = '#fda4af';
+        sfx.hurt();
+      }
+
+      setTimeout(() => {
+        quizModalEl.classList.add('hidden');
+        state.mode = 'playing';
+        state.activeQuiz = null;
+        if (isCorrect) {
+          if (fromInventory && state.inventory[type] > 0) state.inventory[type] -= 1;
+          executeItemEffect(type);
+        } else {
+          addFloatText(state.player.x, state.player.y - 22, '答錯了！道具未發動', '#fda4af');
+          syncHUD();
+        }
+      }, 1050);
+    }
+
+    document.querySelectorAll('.item-slot').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const type = btn.dataset.type;
+        if (state.mode === 'playing' && state.inventory[type] > 0 && !state.warp) {
+          openQuizForItem(type, true);
+        }
+      });
+    });
+
+    // =========================================================================
+    // 樓梯與道具生成邏輯
+    // =========================================================================
+    function chooseStepType(floor) {
+      const r = Math.random();
+      if (floor < 2) return r < 0.85 ? 'normal' : 'spring';
+      const spikeProb = Math.min(0.24, 0.1 + floor * 0.004);
+      const springProb = 0.13;
+      const crumbleProb = Math.min(0.22, 0.1 + floor * 0.0035);
+      const movingProb = Math.min(0.2, 0.08 + floor * 0.003);
+      if (r < spikeProb) return 'spike';
+      if (r < spikeProb + springProb) return 'spring';
+      if (r < spikeProb + springProb + crumbleProb) return 'crumble';
+      if (r < spikeProb + springProb + crumbleProb + movingProb) return 'moving';
+      return 'normal';
+    }
+
+    function createStep(y, forcedType = null) {
+      const type = forcedType || chooseStepType(state.floor);
+      const w = type === 'moving' ? 88 : 98;
+      const h = 16;
+      const minX = WALL_W + 6;
+      const maxX = W - WALL_W - w - 6;
+      const x = minX + Math.random() * Math.max(10, maxX - minX);
+      const step = {
+        id: state.nextStepId++, type, x, y, w, h,
+        vx: type === 'moving' ? (Math.random() < 0.5 ? -1 : 1) * (58 + Math.min(75, state.floor * 1.4)) : 0,
+        crumbleTimer: 0, crumbling: false, broken: false, springCompress: 0, hurtCooldown: 0
+      };
+
+      if (type !== 'spike' && Math.random() < 0.22) {
+        const pickR = Math.random();
+        let itemType = 'medkit';
+        if (pickR < 0.4) itemType = 'medkit';
+        else if (pickR < 0.74) itemType = 'rocket';
+        else itemType = 'ufo';
+        state.pickups.push({
+          id: state.nextStepId++, type: itemType, stepId: step.id,
+          offsetX: w * (0.25 + Math.random() * 0.5),
+          x: x + w / 2, y: y - 16, bobPhase: Math.random() * Math.PI * 2, collected: false
+        });
+      }
+      return step;
+    }
+
+    function resetGame() {
+      state.hp = MAX_HP;
+      state.scrollPx = 0;
+      state.floor = 0;
+      state.time = 0;
+      state.shakeTimer = 0;
+      state.healFlashTimer = 0;
+      state.inventory = { medkit: 0, rocket: 0, ufo: 0 };
+      state.activeQuiz = null;
+      state.quizCount = 0;
+      state.warp = null;
+      state.invulnTimer = 0;
+      state.steps = [];
+      state.pickups = [];
+      state.particles = [];
+      state.floatTexts = [];
+      quizModalEl.classList.add('hidden');
+
+      const startStep = {
+        id: state.nextStepId++, type: 'normal', x: W / 2 - 52, y: 155, w: 104, h: 16,
+        vx: 0, crumbleTimer: 0, crumbling: false, broken: false, springCompress: 0, hurtCooldown: 0
+      };
+      state.steps.push(startStep);
+
+      let curY = 235;
+      while (curY < H - 70) {
+        state.steps.push(createStep(curY, curY < 310 ? 'normal' : null));
+        curY += 74 + Math.random() * 14;
+      }
+
+      const sampleStep = state.steps[Math.min(3, state.steps.length - 1)];
+      if (sampleStep && sampleStep.type !== 'spike') {
+        state.pickups.push({
+          id: state.nextStepId++, type: 'medkit', stepId: sampleStep.id,
+          offsetX: sampleStep.w / 2, x: sampleStep.x + sampleStep.w / 2, y: sampleStep.y - 16,
+          bobPhase: 0, collected: false
+        });
+      }
+
+      state.player.x = W / 2;
+      state.player.y = startStep.y - state.player.h / 2;
+      state.player.vx = 0; state.player.vy = 0;
+      state.player.facing = 1; state.player.grounded = true;
+      state.player.currentStepId = startStep.id;
+      syncHUD();
+    }
+
+    // =========================================================================
+    // 輸入控制
+    // =========================================================================
+    const keys = { left: false, right: false };
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+      if (state.mode === 'playing' && !state.warp) {
+        if (e.key === '1' && state.inventory.medkit > 0) openQuizForItem('medkit', true);
+        if (e.key === '2' && state.inventory.rocket > 0) openQuizForItem('rocket', true);
+        if (e.key === '3' && state.inventory.ufo > 0) openQuizForItem('ufo', true);
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    });
+
+    function bindTouchHold(el, dirKey) {
+      const onStart = (ev) => { ev.preventDefault(); keys[dirKey] = true; };
+      const onEnd = (ev) => { ev.preventDefault(); keys[dirKey] = false; };
+      el.addEventListener('touchstart', onStart, { passive: false });
+      el.addEventListener('touchend', onEnd, { passive: false });
+      el.addEventListener('touchcancel', onEnd, { passive: false });
+      el.addEventListener('mousedown', onStart);
+      window.addEventListener('mouseup', onEnd);
+    }
+    bindTouchHold(document.getElementById('touchLeft'), 'left');
+    bindTouchHold(document.getElementById('touchRight'), 'right');
+
+    const startOverlay = document.getElementById('startOverlay');
+    const gameOverOverlay = document.getElementById('gameOverOverlay');
+    document.getElementById('startBtn').addEventListener('click', () => {
+      resetGame(); state.mode = 'playing';
+      startOverlay.classList.add('hidden'); gameOverOverlay.classList.add('hidden');
+      syncHUD();
+    });
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      resetGame(); state.mode = 'playing';
+      gameOverOverlay.classList.add('hidden');
+      syncHUD();
+    });
+
+    // =========================================================================
+    // 傷害、死亡與更新邏輯
+    // =========================================================================
+    function damagePlayer(amount, reasonText = '受傷！') {
+      if (state.mode !== 'playing' || state.warp || state.invulnTimer > 0) return;
+      state.hp = Math.max(0, state.hp - amount);
+      state.invulnTimer = 0.85;
+      state.shakeTimer = 0.28; state.shakeIntensity = 4.5;
+      sfx.hurt();
+      spawnParticles(state.player.x, state.player.y, 16, ['#fb7185', '#f43f5e', '#fde047'], 50, 170, 4.5);
+      addFloatText(state.player.x, state.player.y - 22, `${reasonText} -${amount}`, '#fda4af');
+      syncHUD();
+      if (state.hp <= 0) triggerGameOver();
+    }
+
+    function triggerGameOver() {
+      if (state.mode === 'gameover') return;
+      state.mode = 'gameover';
+      sfx.gameOver();
+      if (state.floor > bestFloor) {
+        bestFloor = state.floor;
+        localStorage.setItem(STORAGE_KEY, String(bestFloor));
+      }
+      document.getElementById('finalFloor').textContent = `${state.floor} 層`;
+      document.getElementById('finalBest').textContent = `${bestFloor} 層`;
+      syncHUD();
+      gameOverOverlay.classList.remove('hidden');
+    }
+
+    function update(dt) {
+      state.time += dt;
+      for (const m of state.ambientMotes) {
+        m.y -= m.speedY * dt;
+        m.x += Math.sin(state.time * 1.4 + m.phase) * 8 * dt;
+        if (m.y < CEILING_SPIKE_H) { m.y = H - 10; m.x = WALL_W + Math.random() * (W - WALL_W * 2); }
+      }
+      if (state.mode === 'quiz') return;
+      if (state.mode !== 'playing') { updateEffects(dt); return; }
+
+      if (state.invulnTimer > 0) state.invulnTimer = Math.max(0, state.invulnTimer - dt);
+      if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+      if (state.healFlashTimer > 0) state.healFlashTimer = Math.max(0, state.healFlashTimer - dt);
+
+      const p = state.player;
+      const moveSpeed = 248;
+      const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+      if (dir !== 0) {
+        p.vx = dir * moveSpeed; p.facing = dir; p.walkPhase += dt * 15;
+      } else {
+        p.vx *= Math.pow(0.001, dt); if (Math.abs(p.vx) < 4) p.vx = 0; p.walkPhase = 0;
+      }
+      p.x += p.vx * dt;
+      const minPx = WALL_W + p.w / 2, maxPx = W - WALL_W - p.w / 2;
+      if (p.x < minPx) p.x = minPx;
+      if (p.x > maxPx) p.x = maxPx;
+
+      if (state.warp) {
+        const warpSpeed = state.warp.type === 'ufo' ? 1480 : 1120;
+        const prevScroll = state.scrollPx;
+        const nextScroll = Math.min(state.warp.targetScrollPx, state.scrollPx + warpSpeed * dt);
+        const deltaScroll = nextScroll - prevScroll;
+        state.scrollPx = nextScroll;
+        for (const st of state.steps) st.y -= deltaScroll;
+        for (const pk of state.pickups) pk.y -= deltaScroll;
+        const targetY = H * 0.34;
+        p.y += (targetY - p.y) * Math.min(1, dt * 12);
+        p.vy = 0; p.grounded = false;
+        if (state.warp.type === 'rocket') spawnParticles(p.x + (Math.random() - 0.5) * 14, p.y + 18, 3, ['#fef08a', '#fb923c', '#ef4444'], 60, 190, 6);
+        else spawnParticles(p.x + (Math.random() - 0.5) * 28, p.y + 16, 3, ['#38bdf8', '#a5f3fc', '#c084fc'], 45, 150, 5.5);
+        if (state.scrollPx >= state.warp.targetScrollPx - 0.5) {
+          state.invulnTimer = state.warp.invulnAfter;
+          state.steps.push(createStep(Math.min(H - 140, p.y + 68), 'normal'));
+          state.warp = null;
+        }
+      } else {
+        const speedBoost = Math.min(82, state.floor * 1.15);
+        const scrollDelta = (state.baseScrollSpeed + speedBoost) * dt;
+        state.scrollPx += scrollDelta;
+        for (const st of state.steps) {
+          st.y -= scrollDelta;
+          if (st.type === 'moving' && !st.broken) {
+            st.x += st.vx * dt;
+            const leftBound = WALL_W + 4, rightBound = W - WALL_W - st.w - 4;
+            if (st.x <= leftBound) { st.x = leftBound; st.vx = Math.abs(st.vx); }
+            else if (st.x >= rightBound) { st.x = rightBound; st.vx = -Math.abs(st.vx); }
+          }
+          if (st.springCompress > 0) st.springCompress = Math.max(0, st.springCompress - dt * 5);
+          if (st.hurtCooldown > 0) st.hurtCooldown = Math.max(0, st.hurtCooldown - dt);
+          if (st.crumbling && !st.broken) {
+            st.crumbleTimer -= dt;
+            if (st.crumbleTimer <= 0) {
+              st.broken = true;
+              spawnParticles(st.x + st.w / 2, st.y + st.h / 2, 12, ['#fbbf24', '#f59e0b', '#fef3c7'], 30, 110, 4);
+              if (p.currentStepId === st.id) { p.grounded = false; p.currentStepId = null; }
+            }
+          }
+        }
+        if (p.grounded && p.currentStepId !== null) {
+          const standingStep = state.steps.find((s) => s.id === p.currentStepId && !s.broken);
+          if (standingStep) {
+            const halfW = p.w * 0.42;
+            if (p.x + halfW < standingStep.x || p.x - halfW > standingStep.x + standingStep.w) {
+              p.grounded = false; p.currentStepId = null;
+            } else {
+              if (standingStep.type === 'moving') {
+                p.x += standingStep.vx * dt;
+                p.x = Math.max(minPx, Math.min(maxPx, p.x));
+              }
+              p.y = standingStep.y - p.h / 2; p.vy = 0;
+              if (standingStep.type === 'spike' && standingStep.hurtCooldown <= 0) {
+                standingStep.hurtCooldown = 0.7; damagePlayer(3, '尖刺陷阱！');
+              }
+            }
+          } else { p.grounded = false; p.currentStepId = null; }
+        }
+        if (!p.grounded) {
+          const prevBottom = p.y + p.h / 2;
+          p.vy = Math.min(620, p.vy + 980 * dt);
+          p.y += p.vy * dt;
+          const currBottom = p.y + p.h / 2;
+          if (p.vy >= 0) {
+            for (const st of state.steps) {
+              if (st.broken) continue;
+              const withinX = p.x + p.w * 0.42 >= st.x && p.x - p.w * 0.42 <= st.x + st.w;
+              const crossedTop = prevBottom <= st.y + 8 && currBottom >= st.y;
+              if (withinX && crossedTop) {
+                if (st.type === 'spring') {
+                  p.y = st.y - p.h / 2; p.vy = -475; p.grounded = false; p.currentStepId = null;
+                  st.springCompress = 1; sfx.spring();
+                  spawnParticles(st.x + st.w / 2, st.y, 12, ['#34d399', '#a7f3d0', '#ffffff'], 40, 140, 4.5);
+                  addFloatText(p.x, st.y - 20, '彈簧高跳！', '#6ee7b7');
+                } else if (st.type === 'spike') {
+                  p.y = st.y - p.h / 2; p.vy = -190; p.grounded = false; p.currentStepId = null;
+                  st.hurtCooldown = 0.7; damagePlayer(3, '踩中尖刺！');
+                } else {
+                  p.y = st.y - p.h / 2; p.vy = 0; if (!p.grounded) sfx.jump();
+                  p.grounded = true; p.currentStepId = st.id;
+                  if (st.type === 'crumble' && !st.crumbling) { st.crumbling = true; st.crumbleTimer = 0.48; }
+                }
+                break;
+              }
+            }
+          }
+        }
+        const topLimit = CEILING_SPIKE_H + p.h / 2;
+        if (p.y < topLimit) {
+          p.y = topLimit; if (p.vy < 0) p.vy = 0;
+          if (state.invulnTimer <= 0) {
+            p.vy = 140; p.grounded = false; p.currentStepId = null;
+            damagePlayer(3, '撞到頂部尖刺！');
+          }
+        }
+      }
+
+      if (p.y - p.h / 2 > H + 12) { state.hp = 0; syncHUD(); triggerGameOver(); return; }
+
+      for (const pk of state.pickups) {
+        if (pk.collected) continue;
+        const parentStep = state.steps.find((s) => s.id === pk.stepId);
+        if (parentStep) {
+          pk.x = parentStep.x + pk.offsetX;
+          pk.y = parentStep.y - 16 + Math.sin(state.time * 4 + pk.bobPhase) * 3.5;
+        } else {
+          pk.y -= ((state.baseScrollSpeed + Math.min(82, state.floor * 1.15)) * dt);
+        }
+        if (Math.hypot(p.x - pk.x, p.y - pk.y) < 28) {
+          pk.collected = true; sfx.pickup();
+          const colorMap = { medkit: '#6ee7b7', rocket: '#fda4af', ufo: '#7dd3fc' };
+          spawnParticles(pk.x, pk.y, 16, [colorMap[pk.type], '#ffffff', '#fde047'], 40, 130, 4.5);
+          openQuizForItem(pk.type, false);
+          break;
+        }
+      }
+
+      state.steps = state.steps.filter((s) => s.y + s.h > CEILING_SPIKE_H - 24 && !s.broken);
+      state.pickups = state.pickups.filter((pk) => !pk.collected && pk.y > CEILING_SPIKE_H - 30);
+
+      let lowestY = CEILING_SPIKE_H + 50;
+      for (const s of state.steps) if (s.y > lowestY) lowestY = s.y;
+      while (lowestY < H + 30) {
+        const nextY = lowestY + 72 + Math.random() * 18;
+        state.steps.push(createStep(nextY));
+        lowestY = nextY;
+      }
+
+      const newFloor = Math.floor(state.scrollPx / FLOOR_PX);
+      if (newFloor !== state.floor) {
+        state.floor = newFloor;
+        if (state.floor > bestFloor) { bestFloor = state.floor; localStorage.setItem(STORAGE_KEY, String(bestFloor)); }
+        syncHUD();
+      }
+      updateEffects(dt);
+    }
+
+    function updateEffects(dt) {
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 180 * dt; pt.life -= dt;
+        if (pt.life <= 0) state.particles.splice(i, 1);
+      }
+      for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatTexts[i];
+        ft.y -= 36 * dt; ft.life -= dt;
+        if (ft.life <= 0) state.floatTexts.splice(i, 1);
+      }
+    }
+
+    // =========================================================================
+    // 畫布繪製
+    // =========================================================================
+    function drawBackground() {
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, '#071029'); bgGrad.addColorStop(0.5, '#0c1d46'); bgGrad.addColorStop(1, '#060c1f');
+      ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+      const parallax = (state.scrollPx * 0.22) % 160;
+      ctx.save(); ctx.strokeStyle = 'rgba(125, 211, 252, 0.05)'; ctx.lineWidth = 1.5;
+      for (let y = -160 + parallax; y < H + 160; y += 160) {
+        ctx.beginPath(); ctx.moveTo(WALL_W, y); ctx.bezierCurveTo(W * 0.35, y - 28, W * 0.65, y + 28, W - WALL_W, y); ctx.stroke();
+      }
+      ctx.restore();
+      for (const m of state.ambientMotes) {
+        ctx.save(); ctx.globalAlpha = m.alpha * (0.65 + 0.35 * Math.sin(state.time * 3 + m.phase));
+        ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      const wallGrad = ctx.createLinearGradient(0, 0, WALL_W, 0);
+      wallGrad.addColorStop(0, '#1e293b'); wallGrad.addColorStop(0.6, '#38bdf8'); wallGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = wallGrad; ctx.fillRect(0, 0, WALL_W, H); ctx.fillRect(W - WALL_W, 0, WALL_W, H);
+      const brickH = 28, brickOffset = (state.scrollPx * 0.65) % brickH;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)'; ctx.lineWidth = 1;
+      for (let y = -brickOffset; y < H; y += brickH) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WALL_W, y); ctx.moveTo(W - WALL_W, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+      const spikeW = 16, count = Math.ceil((W - WALL_W * 2) / spikeW);
+      for (let i = 0; i < count; i++) {
+        const sx = WALL_W + i * spikeW;
+        const sg = ctx.createLinearGradient(sx, 0, sx, CEILING_SPIKE_H);
+        sg.addColorStop(0, '#f8fafc'); sg.addColorStop(0.6, '#cbd5e1'); sg.addColorStop(1, '#64748b');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx + spikeW, 0); ctx.lineTo(sx + spikeW / 2, CEILING_SPIKE_H); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.stroke();
+      }
+    }
+
+    function roundRectPath(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+
+    function drawStep(st) {
+      let shakeX = (st.crumbling && !st.broken) ? (Math.random() - 0.5) * 5 : 0;
+      const x = st.x + shakeX, y = st.y, w = st.w, h = st.h;
+      ctx.save();
+      if (st.type === 'normal') {
+        const g = ctx.createLinearGradient(0, y, 0, y + h);
+        g.addColorStop(0, '#bae6fd'); g.addColorStop(0.45, '#38bdf8'); g.addColorStop(1, '#0369a1');
+        roundRectPath(x, y, w, h, 6); ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.42)'; roundRectPath(x + 6, y + 2.5, w - 12, 3.5, 2); ctx.fill();
+      } else if (st.type === 'moving') {
+        const g = ctx.createLinearGradient(0, y, 0, y + h);
+        g.addColorStop(0, '#e9d5ff'); g.addColorStop(0.5, '#a855f7'); g.addColorStop(1, '#581c87');
+        roundRectPath(x, y, w, h, 6); ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = '#f3e8ff'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        const midX = x + w / 2, midY = y + h / 2;
+        ctx.beginPath(); ctx.moveTo(midX - 18, midY); ctx.lineTo(midX - 12, midY - 3.5); ctx.lineTo(midX - 12, midY + 3.5); ctx.closePath();
+        ctx.moveTo(midX + 18, midY); ctx.lineTo(midX + 12, midY - 3.5); ctx.lineTo(midX + 12, midY + 3.5); ctx.closePath(); ctx.fill();
+      } else if (st.type === 'spring') {
+        const g = ctx.createLinearGradient(0, y + 5, 0, y + h);
+        g.addColorStop(0, '#6ee7b7'); g.addColorStop(1, '#047857');
+        roundRectPath(x, y + 5, w, h - 5, 5); ctx.fillStyle = g; ctx.fill();
+        const comp = st.springCompress * 5, spX = x + w / 2 - 14, spY = y - 5 + comp;
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(spX, y + 5); ctx.lineTo(spX + 28, spY + 2); ctx.lineTo(spX, spY + 5); ctx.lineTo(spX + 28, y + 5); ctx.stroke();
+        ctx.fillStyle = '#fb7185'; roundRectPath(spX - 3, spY - 3, 34, 5, 2.5); ctx.fill();
+      } else if (st.type === 'crumble') {
+        const g = ctx.createLinearGradient(0, y, 0, y + h);
+        g.addColorStop(0, '#fde68a'); g.addColorStop(0.55, '#d97706'); g.addColorStop(1, '#78350f');
+        roundRectPath(x, y, w, h, 5); ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(x + w * 0.3, y); ctx.lineTo(x + w * 0.35, y + h * 0.6); ctx.lineTo(x + w * 0.28, y + h);
+        ctx.moveTo(x + w * 0.68, y); ctx.lineTo(x + w * 0.63, y + h * 0.55); ctx.lineTo(x + w * 0.72, y + h); ctx.stroke();
+      } else if (st.type === 'spike') {
+        roundRectPath(x, y + 7, w, h - 7, 4); ctx.fillStyle = '#4c0519'; ctx.fill();
+        const toothW = 12, teeth = Math.floor(w / toothW), startX = x + (w - teeth * toothW) / 2;
+        for (let i = 0; i < teeth; i++) {
+          const tx = startX + i * toothW;
+          const tg = ctx.createLinearGradient(tx, y - 4, tx, y + 9);
+          tg.addColorStop(0, '#fda4af'); tg.addColorStop(0.5, '#f43f5e'); tg.addColorStop(1, '#9f1239');
+          ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(tx + 1, y + 8); ctx.lineTo(tx + toothW / 2, y - 4); ctx.lineTo(tx + toothW - 1, y + 8); ctx.closePath(); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawPickup(pk) {
+      if (pk.collected) return;
+      ctx.save(); ctx.translate(pk.x, pk.y);
+      const glowColor = pk.type === 'medkit' ? 'rgba(52, 211, 153, 0.35)' : pk.type === 'rocket' ? 'rgba(251, 113, 133, 0.35)' : 'rgba(56, 189, 248, 0.38)';
+      const rad = ctx.createRadialGradient(0, 0, 2, 0, 0, 20);
+      rad.addColorStop(0, glowColor); rad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rad; ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill();
+
+      if (pk.type === 'medkit') {
+        ctx.fillStyle = '#f8fafc'; roundRectPath(-10, -8, 20, 16, 4); ctx.fill();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#e11d48'; ctx.fillRect(-2, -5, 4, 10); ctx.fillRect(-5, -2, 10, 4);
+      } else if (pk.type === 'rocket') {
+        ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.moveTo(-4, 8); ctx.lineTo(0, 15); ctx.lineTo(4, 8); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f1f5f9'; ctx.beginPath(); ctx.moveTo(0, -13); ctx.quadraticCurveTo(7, -2, 6, 9); ctx.lineTo(-6, 9); ctx.quadraticCurveTo(-7, -2, 0, -13); ctx.fill();
+        ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(4.5, -5); ctx.lineTo(-4.5, -5); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, -1, 2.6, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = 'rgba(125, 211, 252, 0.75)'; ctx.beginPath(); ctx.arc(0, -3, 7, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.ellipse(0, 1, 13, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(-6, 1.5, 1.5, 0, Math.PI * 2); ctx.arc(0, 2.2, 1.5, 0, Math.PI * 2); ctx.arc(6, 1.5, 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawPlayer() {
+      const p = state.player;
+      if (state.invulnTimer > 0 && Math.floor(state.invulnTimer * 18) % 2 === 0 && !state.warp) return;
+      ctx.save(); ctx.translate(p.x, p.y);
+      if (state.warp && state.warp.type === 'ufo') {
+        const beamGrad = ctx.createLinearGradient(0, 4, 0, 72);
+        beamGrad.addColorStop(0, 'rgba(56, 189, 248, 0.48)'); beamGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = beamGrad; ctx.beginPath(); ctx.moveTo(-14, 4); ctx.lineTo(-28, 72); ctx.lineTo(28, 72); ctx.lineTo(14, 4); ctx.closePath(); ctx.fill();
+      }
+      if (state.healFlashTimer > 0) {
+        ctx.save(); ctx.globalAlpha = Math.min(1, state.healFlashTimer * 1.5); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, 25 + (0.65 - state.healFlashTimer) * 18, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+      if (state.invulnTimer > 0 || state.warp) {
+        ctx.save(); ctx.strokeStyle = state.warp?.type === 'ufo' ? '#7dd3fc' : '#fbbf24'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.arc(0, 0, 23, state.time * 4, state.time * 4 + Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+      const legSwing = p.grounded ? Math.sin(p.walkPhase) * 4.5 : 3;
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-4, 8); ctx.lineTo(-4 - legSwing * 0.5, 16); ctx.moveTo(4, 8); ctx.lineTo(4 + legSwing * 0.5, 16); ctx.stroke();
+      const coatGrad = ctx.createLinearGradient(0, -4, 0, 10);
+      coatGrad.addColorStop(0, '#fde047'); coatGrad.addColorStop(1, '#eab308');
+      ctx.fillStyle = coatGrad; roundRectPath(-9, -3, 18, 13, 6); ctx.fill();
+      const headGrad = ctx.createLinearGradient(0, -18, 0, -2);
+      headGrad.addColorStop(0, '#ffedd5'); headGrad.addColorStop(1, '#fed7aa');
+      ctx.fillStyle = headGrad; ctx.beginPath(); ctx.arc(0, -9, 9.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(0, -11, 9.8, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(-9.5, -13.5, 19, 3);
+      const eyeOffsetX = p.facing * 2.5;
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-3 + eyeOffsetX, -8.5, 1.7, 0, Math.PI * 2); ctx.arc(3.5 + eyeOffsetX, -8.5, 1.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(251, 113, 133, 0.55)'; ctx.beginPath(); ctx.arc(-5.5 + eyeOffsetX, -6, 2.2, 0, Math.PI * 2); ctx.arc(5.5 + eyeOffsetX, -6, 2.2, 0, Math.PI * 2); ctx.fill();
+
+      if (state.warp && state.warp.type === 'rocket') {
+        const backX = -p.facing * 12;
+        ctx.fillStyle = '#e11d48'; roundRectPath(backX - 4, -7, 8, 16, 3); ctx.fill();
+        const flameLen = 14 + Math.sin(state.time * 45) * 5;
+        const fg = ctx.createLinearGradient(backX, 9, backX, 9 + flameLen);
+        fg.addColorStop(0, '#fef08a'); fg.addColorStop(0.5, '#fb923c'); fg.addColorStop(1, '#ef4444');
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(backX - 4, 9); ctx.lineTo(backX, 9 + flameLen); ctx.lineTo(backX + 4, 9); ctx.closePath(); ctx.fill();
+      }
+      if (state.warp && state.warp.type === 'ufo') {
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.55)'; ctx.beginPath(); ctx.ellipse(0, 14, 14, 6, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.ellipse(0, 16, 24, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5; ctx.stroke();
+        const lightColors = ['#fde047', '#34d399', '#f472b6', '#38bdf8'];
+        for (let i = -2; i <= 2; i++) {
+          ctx.fillStyle = lightColors[Math.abs(i + Math.floor(state.time * 10)) % lightColors.length];
+          ctx.beginPath(); ctx.arc(i * 8, 16.5, 2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawEffects() {
+      for (const pt of state.particles) {
+        ctx.save(); ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife); ctx.fillStyle = pt.color;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      for (const ft of state.floatTexts) {
+        ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, ft.life / (ft.maxLife * 0.7)));
+        ctx.font = '800 13px "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#040814'; ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+        ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
+      }
+    }
+
+    function render() {
+      ctx.save();
+      if (state.shakeTimer > 0) ctx.translate((Math.random() - 0.5) * state.shakeIntensity * 2, (Math.random() - 0.5) * state.shakeIntensity * 2);
+      drawBackground();
+      for (const st of state.steps) drawStep(st);
+      for (const pk of state.pickups) drawPickup(pk);
+      if (state.mode !== 'start') drawPlayer();
+      drawEffects();
+      ctx.restore();
+    }
+
+    let lastTs = performance.now();
+    resetGame();
+    syncHUD();
+    function loop(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
